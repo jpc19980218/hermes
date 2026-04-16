@@ -100,6 +100,15 @@ def build_ws_stream_content(
     nv = _escape_for_visible((visible_text or "").strip())
     err = (error_text or "").strip()
 
+    # DEBUG: log escaped fragments for troubleshooting truncation
+    if logger.isEnabledFor(logging.DEBUG):
+        _nr_preview = nr[:200].replace(chr(10), "\\n") if nr else "(empty)"
+        _nv_preview = nv[:200].replace(chr(10), "\\n") if nv else "(empty)"
+        logger.debug(
+            "[WeComStream] build_content finish=%s nr=%d nv=%d nr_preview=%s nv_preview=%s",
+            finish, len(nr), len(nv), _nr_preview, _nv_preview,
+        )
+
     if not nr and not err:
         return nv
 
@@ -395,6 +404,12 @@ class WeComStreamConsumer:
         """Send a raw stream message via the adapter."""
         if not content.strip() and not finish:
             return
+        # DEBUG: log actual content sent to WeCom (truncated to 500 chars)
+        _preview = content[:500].replace(chr(10), "\\n")
+        logger.debug(
+            "[WeComStream] send_raw finish=%s len=%d stream=%s content=%s",
+            finish, len(content), self.stream_id[:12], _preview,
+        )
         try:
             await self.adapter._send_reply_stream(
                 self.reply_req_id,
