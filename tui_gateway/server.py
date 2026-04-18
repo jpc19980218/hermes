@@ -491,10 +491,11 @@ def _apply_model_switch(sid: str, session: dict, raw_input: str) -> dict:
 def _compress_session_history(session: dict, focus_topic: str | None = None) -> tuple[int, dict]:
     from agent.model_metadata import estimate_messages_tokens_rough
 
-    agent = session["agent"]
+    agent = session.get("agent")
     history = list(session.get("history", []))
-    if len(history) < 4:
-        return 0, _get_usage(agent)
+    if not agent or len(history) < 4:
+        return 0, {}
+
     approx_tokens = estimate_messages_tokens_rough(history)
     compressed, _ = agent._compress_context(
         history,
