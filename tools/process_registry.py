@@ -456,14 +456,14 @@ class ProcessRegistry:
         pid_path = f"{temp_dir}/hermes_bg_{session.id}.pid"
         exit_path = f"{temp_dir}/hermes_bg_{session.id}.exit"
         quoted_command = shlex.quote(command)
-        quoted_temp_dir = shlex.quote(temp_dir)
+
         quoted_log_path = shlex.quote(log_path)
         quoted_pid_path = shlex.quote(pid_path)
         quoted_exit_path = shlex.quote(exit_path)
         bg_command = (
-            f"mkdir -p {quoted_temp_dir} && "
+            f"mkdir -p {temp_dir} && "
             f"( nohup bash -lc {quoted_command} > {quoted_log_path} 2>&1; "
-            f"rc=$?; printf '%s\\n' \"$rc\" > {quoted_exit_path} ) & "
+            f"rc=$?; printf '%s\n' \"$rc\" > {quoted_exit_path} ) & "
             f"echo $! > {quoted_pid_path} && cat {quoted_pid_path}"
         )
 
@@ -575,8 +575,9 @@ class ProcessRegistry:
                     self._move_to_finished(session)
                     return
 
-            except Exception:
+            except Exception as e:
                 # Environment might be gone (sandbox reaped, etc.)
+                logger.debug("Environment poller error: %s", e)
                 session.exited = True
                 session.exit_code = -1
                 self._move_to_finished(session)
@@ -599,7 +600,8 @@ class ProcessRegistry:
                         self._check_watch_patterns(session, text)
                 except EOFError:
                     break
-                except Exception:
+                except Exception as e:
+                    logger.debug("PTY read error: %s", e)
                     break
         except Exception as e:
             logger.debug("PTY stdout reader ended: %s", e)
@@ -800,7 +802,8 @@ class ProcessRegistry:
                 # PTY process -- terminate via ptyprocess
                 try:
                     session._pty.terminate(force=True)
-                except Exception:
+                except Exception as e:
+                    logger.debug("PTY terminate error: %s", e)
                     if session.pid:
                         os.kill(session.pid, signal.SIGTERM)
             elif session.process:
