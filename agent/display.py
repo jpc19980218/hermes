@@ -412,7 +412,7 @@ def extract_edit_diff(
     tool_name: str,
     result: str | None,
     *,
-    function_args: dict | None = None,
+    _function_args: dict | None = None,
     snapshot: LocalEditSnapshot | None = None,
 ) -> str | None:
     """Extract a unified diff from a file-edit tool result."""

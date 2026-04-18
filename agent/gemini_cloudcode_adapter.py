@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import time
 import uuid
 from types import SimpleNamespace
@@ -41,7 +40,6 @@ import httpx
 from agent import google_oauth
 from agent.google_code_assist import (
     CODE_ASSIST_ENDPOINT,
-    FREE_TIER_ID,
     CodeAssistError,
     ProjectContext,
     resolve_project_context,
@@ -662,7 +660,7 @@ class GeminiCloudCodeClient:
         top_p: Optional[float] = None,
         stop: Any = None,
         extra_body: Optional[Dict[str, Any]] = None,
-        timeout: Any = None,
+        _timeout: Any = None,
         **_: Any,
     ) -> Any:
         access_token = google_oauth.get_valid_access_token()

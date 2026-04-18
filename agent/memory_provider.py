@@ -89,7 +89,7 @@ class MemoryProvider(ABC):
         """
         return ""
 
-    def prefetch(self, query: str, *, session_id: str = "") -> str:
+    def prefetch(self, _query: str, *, _session_id: str = "") -> str:
         """Recall relevant context for the upcoming turn.
 
         Called before each API call. Return formatted text to inject as
@@ -160,7 +160,7 @@ class MemoryProvider(ABC):
         (CLI exit, /reset, gateway session expiry).
         """
 
-    def on_pre_compress(self, messages: List[Dict[str, Any]]) -> str:
+    def on_pre_compress(self, _messages: List[Dict[str, Any]]) -> str:
         """Called before context compression discards old messages.
 
         Use to extract insights from messages about to be compressed.

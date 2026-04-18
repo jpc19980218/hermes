@@ -555,11 +555,11 @@ def _classify_402(error_msg: str, result_fn) -> ClassifiedError:
 
 def _classify_400(
     error_msg: str,
-    error_code: str,
+    _error_code: str,
     body: dict,
     *,
-    provider: str,
-    model: str,
+    _provider: str,
+    _model: str,
     approx_tokens: int,
     context_length: int,
     num_messages: int = 0,
@@ -631,7 +631,7 @@ def _classify_400(
 # ── Error code classification ───────────────────────────────────────────
 
 def _classify_by_error_code(
-    error_code: str, error_msg: str, result_fn,
+    error_code: str, _error_msg: str, result_fn,
 ) -> Optional[ClassifiedError]:
     """Classify by structured error codes from the response body."""
     code_lower = error_code.lower()
@@ -672,10 +672,10 @@ def _classify_by_error_code(
 
 def _classify_by_message(
     error_msg: str,
-    error_type: str,
+    _error_type: str,
     *,
-    approx_tokens: int,
-    context_length: int,
+    _approx_tokens: int,
+    _context_length: int,
     result_fn,
 ) -> Optional[ClassifiedError]:
     """Classify based on error message patterns when no status code is available."""

@@ -478,7 +478,7 @@ def _load_skills_snapshot(skills_dir: Path) -> Optional[dict]:
 
 
 def _write_skills_snapshot(
-    skills_dir: Path,
+    _skills_dir: Path,
     manifest: dict[str, list[int]],
     skill_entries: list[dict],
     category_descriptions: dict[str, str],

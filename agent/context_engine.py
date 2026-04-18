@@ -90,7 +90,7 @@ class ContextEngine(ABC):
 
     # -- Optional: pre-flight check ----------------------------------------
 
-    def should_compress_preflight(self, messages: List[Dict[str, Any]]) -> bool:
+    def should_compress_preflight(self, _messages: List[Dict[str, Any]]) -> bool:
         """Quick rough check before the API call (no real token count yet).
 
         Default returns False (skip pre-flight). Override if your engine
@@ -134,7 +134,7 @@ class ContextEngine(ABC):
         """
         return []
 
-    def handle_tool_call(self, name: str, args: Dict[str, Any], **kwargs) -> str:
+    def handle_tool_call(self, name: str, _args: Dict[str, Any], **_kwargs) -> str:
         """Handle a tool call from the agent.
 
         Only called for tool names returned by get_tool_schemas().
@@ -168,11 +168,11 @@ class ContextEngine(ABC):
 
     def update_model(
         self,
-        model: str,
+        _model: str,
         context_length: int,
-        base_url: str = "",
-        api_key: str = "",
-        provider: str = "",
+        _base_url: str = "",
+        _api_key: str = "",
+        _provider: str = "",
     ) -> None:
         """Called when the user switches models or on fallback activation.
 
