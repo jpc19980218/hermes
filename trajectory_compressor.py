@@ -37,7 +37,7 @@ import yaml
 import logging
 import asyncio
 from pathlib import Path
-from typing import List, Dict, Any, Optional, Tuple, Callable
+from typing import List, Dict, Any, Tuple
 from dataclasses import dataclass, field
 from datetime import datetime
 import fire
@@ -223,11 +223,11 @@ class AggregateMetrics:
     compression_ratios: List[float] = field(default_factory=list)
     tokens_saved_list: List[int] = field(default_factory=list)
     turns_removed_list: List[int] = field(default_factory=list)
-    
+
     processing_start_time: str = ""
     processing_end_time: str = ""
     processing_duration_seconds: float = 0.0
-    
+
     def add_trajectory_metrics(self, metrics: TrajectoryMetrics):
         """Add a trajectory's metrics to the aggregate."""
         self.total_trajectories += 1
@@ -239,16 +239,16 @@ class AggregateMetrics:
         self.total_turns_removed += metrics.turns_removed
         self.total_summarization_calls += metrics.summarization_api_calls
         self.total_summarization_errors += metrics.summarization_errors
-        
+
         if metrics.was_compressed:
             self.trajectories_compressed += 1
             self.compression_ratios.append(metrics.compression_ratio)
             self.tokens_saved_list.append(metrics.tokens_saved)
             self.turns_removed_list.append(metrics.turns_removed)
-        
+
         if metrics.skipped_under_target:
             self.trajectories_skipped_under_target += 1
-        
+
         if metrics.still_over_limit:
             self.trajectories_still_over_limit += 1
     
@@ -1152,91 +1152,91 @@ Write only the summary, starting with "[CONTEXT SUMMARY]:" prefix."""
         compressed_pct = (compressed / max(total, 1)) * 100
         skipped_pct = (skipped / max(total, 1)) * 100
         over_limit_pct = (over_limit / max(total, 1)) * 100
-        
-        print(f"\n")
-        print(f"╔{'═'*70}╗")
-        print(f"║{'TRAJECTORY COMPRESSION REPORT':^70}║")
-        print(f"╠{'═'*70}╣")
-        
+
+        print("\n")
+        print("╔══════════════════════════════════════════════════════════════╗")
+        print("║                  TRAJECTORY COMPRESSION REPORT              ║")
+        print("╠══════════════════════════════════════════════════════════════╣")
+
         # Trajectories section
-        print(f"║{'':2}📁 TRAJECTORIES{' '*54}║")
-        print(f"║{'─'*70}║")
-        print(f"║{'':4}Total Processed:        {total:>10,}{' '*32}║")
-        print(f"║{'':4}├─ Compressed:          {compressed:>10,}  ({compressed_pct:>5.1f}%){' '*18}║")
-        print(f"║{'':4}├─ Skipped (under limit):{skipped:>9,}  ({skipped_pct:>5.1f}%){' '*18}║")
-        print(f"║{'':4}├─ Still over limit:    {over_limit:>10,}  ({over_limit_pct:>5.1f}%){' '*18}║")
-        print(f"║{'':4}└─ Failed:              {failed:>10,}{' '*32}║")
-        
-        print(f"╠{'═'*70}╣")
-        
+        print("║  📁 TRAJECTORIES                                            ║")
+        print("║──────────────────────────────────────────────────────────────║")
+        print(f"║    Total Processed:        {total:>10,}                    ║")
+        print(f"║    ├─ Compressed:          {compressed:>10,}  ({compressed_pct:>5.1f}%)    ║")
+        print(f"║    ├─ Skipped (under limit):{skipped:>9,}  ({skipped_pct:>5.1f}%)    ║")
+        print(f"║    ├─ Still over limit:    {over_limit:>10,}  ({over_limit_pct:>5.1f}%)    ║")
+        print(f"║    └─ Failed:              {failed:>10,}                    ║")
+
+        print("╠══════════════════════════════════════════════════════════════╣")
+
         # Tokens section
-        print(f"║{'':2}🔢 TOKENS{' '*60}║")
-        print(f"║{'─'*70}║")
-        print(f"║{'':4}Before Compression:     {tokens_before:>15,} tokens{' '*21}║")
-        print(f"║{'':4}After Compression:      {tokens_after:>15,} tokens{' '*21}║")
-        print(f"║{'':4}Total Saved:            {tokens_saved:>15,} tokens{' '*21}║")
-        print(f"║{'':4}Overall Compression:    {m['tokens']['overall_compression_ratio']:>14.1%}{' '*28}║")
-        
+        print("║  🔢 TOKENS                                                 ║")
+        print("║──────────────────────────────────────────────────────────────║")
+        print(f"║    Before Compression:     {tokens_before:>15,} tokens      ║")
+        print(f"║    After Compression:      {tokens_after:>15,} tokens      ║")
+        print(f"║    Total Saved:            {tokens_saved:>15,} tokens      ║")
+        print(f"║    Overall Compression:    {m['tokens']['overall_compression_ratio']:>14.1%}    ║")
+
         if tokens_before > 0:
             savings_pct = (tokens_saved / tokens_before) * 100
-            print(f"║{'':4}Space Savings:          {savings_pct:>14.1f}%{' '*28}║")
-        
-        print(f"╠{'═'*70}╣")
-        
+            print(f"║    Space Savings:          {savings_pct:>14.1f}%          ║")
+
+        print("╠══════════════════════════════════════════════════════════════╣")
+
         # Turns section
-        print(f"║{'':2}💬 CONVERSATION TURNS{' '*48}║")
-        print(f"║{'─'*70}║")
-        print(f"║{'':4}Before Compression:     {m['turns']['total_before']:>15,} turns{' '*22}║")
-        print(f"║{'':4}After Compression:      {m['turns']['total_after']:>15,} turns{' '*22}║")
-        print(f"║{'':4}Total Removed:          {m['turns']['total_removed']:>15,} turns{' '*22}║")
-        
-        print(f"╠{'═'*70}╣")
-        
+        print("║  💬 CONVERSATION TURNS                                     ║")
+        print("║──────────────────────────────────────────────────────────────║")
+        print(f"║    Before Compression:     {m['turns']['total_before']:>15,} turns     ║")
+        print(f"║    After Compression:      {m['turns']['total_after']:>15,} turns     ║")
+        print(f"║    Total Removed:          {m['turns']['total_removed']:>15,} turns     ║")
+
+        print("╠══════════════════════════════════════════════════════════════╣")
+
         # Averages section (for compressed trajectories only)
-        print(f"║{'':2}📈 AVERAGES (Compressed Trajectories Only){' '*27}║")
-        print(f"║{'─'*70}║")
+        print("║  📈 AVERAGES (Compressed Trajectories Only)                 ║")
+        print("║──────────────────────────────────────────────────────────────║")
         if compressed > 0:
-            print(f"║{'':4}Avg Compression Ratio:  {m['averages']['avg_compression_ratio']:>14.1%}{' '*28}║")
-            print(f"║{'':4}Avg Tokens Saved:       {m['averages']['avg_tokens_saved_per_compressed']:>14,.0f}{' '*28}║")
-            print(f"║{'':4}Avg Turns Removed:      {m['averages']['avg_turns_removed_per_compressed']:>14.1f}{' '*28}║")
+            print(f"║    Avg Compression Ratio:  {m['averages']['avg_compression_ratio']:>14.1%}    ║")
+            print(f"║    Avg Tokens Saved:       {m['averages']['avg_tokens_saved_per_compressed']:>14,.0f}    ║")
+            print(f"║    Avg Turns Removed:      {m['averages']['avg_turns_removed_per_compressed']:>14.1f}    ║")
         else:
-            print(f"║{'':4}No trajectories were compressed{' '*38}║")
-        
-        print(f"╠{'═'*70}╣")
-        
+            print("║    No trajectories were compressed                          ║")
+
+        print("╠══════════════════════════════════════════════════════════════╣")
+
         # Summarization API section
-        print(f"║{'':2}🤖 SUMMARIZATION API{' '*49}║")
-        print(f"║{'─'*70}║")
-        print(f"║{'':4}API Calls Made:         {m['summarization']['total_api_calls']:>15,}{' '*27}║")
-        print(f"║{'':4}Errors:                 {m['summarization']['total_errors']:>15,}{' '*27}║")
-        print(f"║{'':4}Success Rate:           {m['summarization']['success_rate']:>14.1%}{' '*28}║")
-        
-        print(f"╠{'═'*70}╣")
-        
+        print("║  🤖 SUMMARIZATION API                                      ║")
+        print("║──────────────────────────────────────────────────────────────║")
+        print(f"║    API Calls Made:         {m['summarization']['total_api_calls']:>15,}      ║")
+        print(f"║    Errors:                 {m['summarization']['total_errors']:>15,}      ║")
+        print(f"║    Success Rate:           {m['summarization']['success_rate']:>14.1%}    ║")
+
+        print("╠══════════════════════════════════════════════════════════════╣")
+
         # Processing time section
         duration = m['processing']['duration_seconds']
         if duration > 60:
-            time_str = f"{duration/60:.1f} minutes"
+            time_str = f"{duration / 60:.1f} minutes"
         else:
             time_str = f"{duration:.1f} seconds"
-        
+
         throughput = total / max(duration, 0.001)
-        
-        print(f"║{'':2}⏱️  PROCESSING TIME{' '*51}║")
-        print(f"║{'─'*70}║")
-        print(f"║{'':4}Duration:               {time_str:>20}{' '*22}║")
-        print(f"║{'':4}Throughput:             {throughput:>15.1f} traj/sec{' '*18}║")
-        print(f"║{'':4}Started:                {m['processing']['start_time'][:19]:>20}{' '*22}║")
-        print(f"║{'':4}Finished:               {m['processing']['end_time'][:19]:>20}{' '*22}║")
-        
-        print(f"╚{'═'*70}╝")
-        
+
+        print("║  ⏱️  PROCESSING TIME                                       ║")
+        print("║──────────────────────────────────────────────────────────────║")
+        print(f"║    Duration:               {time_str:>20}                  ║")
+        print(f"║    Throughput:             {throughput:>15.1f} traj/sec      ║")
+        print(f"║    Started:                {m['processing']['start_time'][:19]:>20}                  ║")
+        print(f"║    Finished:               {m['processing']['end_time'][:19]:>20}                  ║")
+
+        print("╚══════════════════════════════════════════════════════════════╝")
+
         # Distribution summary if we have data
         if self.aggregate_metrics.compression_ratios:
             ratios = self.aggregate_metrics.compression_ratios
             tokens_saved_list = self.aggregate_metrics.tokens_saved_list
-            
-            print(f"\n📊 Distribution Summary:")
+
+            print("\n📊 Distribution Summary:")
             print(f"   Compression ratios: min={min(ratios):.2%}, max={max(ratios):.2%}, median={sorted(ratios)[len(ratios)//2]:.2%}")
             print(f"   Tokens saved:       min={min(tokens_saved_list):,}, max={max(tokens_saved_list):,}, median={sorted(tokens_saved_list)[len(tokens_saved_list)//2]:,}")
 

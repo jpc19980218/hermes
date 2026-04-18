@@ -11,6 +11,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+from tui_gateway.render import make_stream_renderer, render_diff, render_message
 from hermes_constants import get_hermes_home
 from hermes_cli.env_loader import load_hermes_dotenv
 
@@ -22,8 +23,6 @@ try:
     prefetch_update_check()
 except Exception:
     pass
-
-from tui_gateway.render import make_stream_renderer, render_diff, render_message
 
 _sessions: dict[str, dict] = {}
 _methods: dict[str, callable] = {}
@@ -107,16 +106,20 @@ class _SlashWorker:
                 self.proc.terminate()
                 self.proc.wait(timeout=1)
         except Exception:
-            try: 
+            try:
                 self.proc.kill()
             except Exception:
                 pass
 
 
-atexit.register(lambda: [
-    s.get("slash_worker") and s["slash_worker"].close()
-    for s in _sessions.values()
-])
+def _cleanup_slash_workers():
+    for s in _sessions.values():
+        worker = s.get("slash_worker")
+        if worker:
+            worker.close()
+
+
+atexit.register(_cleanup_slash_workers)
 
 
 # ── Plumbing ──────────────────────────────────────────────────────────
@@ -511,7 +514,8 @@ def _compress_session_history(session: dict, focus_topic: str | None = None) -> 
 
 
 def _get_usage(agent) -> dict:
-    g = lambda k, fb=None: getattr(agent, k, 0) or (getattr(agent, fb, 0) if fb else 0)
+    def g(k, fb=None):
+        return getattr(agent, k, 0) or (getattr(agent, fb, 0) if fb else 0)
     usage = {
         "model": getattr(agent, "model", "") or "",
         "input": g("session_input_tokens", "session_prompt_tokens"),
@@ -984,7 +988,8 @@ def _resolve_checkpoint_hash(mgr, cwd: str, ref: str) -> str:
 
 def _enrich_with_attached_images(user_text: str, image_paths: list[str]) -> str:
     """Pre-analyze attached images via vision and prepend descriptions to user text."""
-    import asyncio, json as _json
+    import asyncio
+    import json as _json
     from tools.vision_tools import vision_analyze_tool
 
     prompt = (
@@ -1641,13 +1646,16 @@ def _respond(rid, params, key):
 def _(rid, params: dict) -> dict:
     return _respond(rid, params, "answer")
 
+
 @method("sudo.respond")
 def _(rid, params: dict) -> dict:
     return _respond(rid, params, "password")
 
+
 @method("secret.respond")
 def _(rid, params: dict) -> dict:
     return _respond(rid, params, "value")
+
 
 @method("approval.respond")
 def _(rid, params: dict) -> dict:
@@ -2105,6 +2113,7 @@ def _(rid, params: dict) -> dict:
 # ── Methods: paste ────────────────────────────────────────────────────
 
 _paste_counter = 0
+
 
 @method("paste.collapse")
 def _(rid, params: dict) -> dict:
@@ -2746,8 +2755,10 @@ def _(rid, params: dict) -> dict:
             return _ok(rid, {"results": [{"name": r.name, "description": r.description} for r in raw]})
         if action == "install":
             from hermes_cli.skills_hub import do_install
+
             class _Q:
-                def print(self, *a, **k): pass
+                def print(self, *a, **k):
+                    pass
             do_install(query, skip_confirm=True, console=_Q())
             return _ok(rid, {"installed": True, "name": query})
         if action == "browse":
