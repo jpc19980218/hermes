@@ -69,15 +69,20 @@ from agent.auxiliary_client import call_llm
 from hermes_constants import get_hermes_home
 from tools.registry import registry, tool_error
 
+logger = logging.getLogger(__name__)
+
 try:
     from tools.website_policy import check_website_access
-except Exception:
+except Exception as e:
+    logger.debug("Failed to import website_policy module: %s", e)
     check_website_access = lambda url: None  # noqa: E731 — fail-open if policy module unavailable
 
 try:
     from tools.url_safety import is_safe_url as _is_safe_url
-except Exception:
+except Exception as e:
+    logger.debug("Failed to import url_safety module: %s", e)
     _is_safe_url = lambda url: False  # noqa: E731 — fail-closed: block all if safety module unavailable
+
 from tools.browser_providers.base import CloudBrowserProvider
 from tools.browser_providers.browserbase import BrowserbaseProvider
 from tools.browser_providers.browser_use import BrowserUseProvider
@@ -89,10 +94,9 @@ from tools.tool_backend_helpers import normalize_browser_cloud_provider
 # camofox REST API instead of the agent-browser CLI.
 try:
     from tools.browser_camofox import is_camofox_mode as _is_camofox_mode
-except ImportError:
+except ImportError as e:
+    logger.debug("Failed to import browser_camofox module: %s", e)
     _is_camofox_mode = lambda: False  # noqa: E731
-
-logger = logging.getLogger(__name__)
 
 # Standard PATH entries for environments with minimal PATH (e.g. systemd services).
 # Includes Android/Termux and macOS Homebrew locations needed for agent-browser,
