@@ -411,7 +411,11 @@ def _restart_slash_worker(session: dict):
         except Exception:
             pass
     try:
-        session["slash_worker"] = _SlashWorker(session["session_key"], getattr(session.get("agent"), "model", _resolve_model()))
+        session_key = session.get("session_key")
+        if session_key:
+            session["slash_worker"] = _SlashWorker(session_key, getattr(session.get("agent"), "model", _resolve_model()))
+        else:
+            session["slash_worker"] = None
     except Exception:
         session["slash_worker"] = None
 
