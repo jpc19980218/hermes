@@ -539,7 +539,7 @@ def _get_usage(agent) -> dict:
             base_url=getattr(agent, "base_url", None),
         )
         usage["cost_status"] = cost.status
-        if cost.amount_usd is not None:
+        if cost is not None and cost.amount_usd is not None:
             usage["cost_usd"] = float(cost.amount_usd)
     except Exception:
         pass
