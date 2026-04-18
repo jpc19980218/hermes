@@ -107,8 +107,10 @@ class _SlashWorker:
                 self.proc.terminate()
                 self.proc.wait(timeout=1)
         except Exception:
-            try: self.proc.kill()
-            except Exception: pass
+            try: 
+                self.proc.kill()
+            except Exception:
+                pass
 
 
 atexit.register(lambda: [
