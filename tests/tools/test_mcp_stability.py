@@ -202,7 +202,6 @@ class TestMCPInitialConnectionRetry:
         call_count = 0
 
         async def _run():
-            nonlocal call_count
             server = MCPServerTask("test-retry")
 
             # Track calls via patching the method on the class
@@ -238,7 +237,6 @@ class TestMCPInitialConnectionRetry:
         call_count = 0
 
         async def _run():
-            nonlocal call_count
             server = MCPServerTask("test-exhaust")
 
             async def fake_run_stdio(self_inner, config):

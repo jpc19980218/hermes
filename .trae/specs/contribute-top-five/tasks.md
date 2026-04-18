@@ -38,10 +38,10 @@
   - `programmatic` TR-3.2: 确保文件可以正常加载（无语法错误）
 - **Notes**: 这是一个真实的 bug 修复
 
-## [/] Task 4: 搜索并修复更多 bug
+## [x] Task 4: 搜索并修复更多 bug
 - **Priority**: P0
 - **Depends On**: [Task 3]
-- **Description**: 
+- **Description**:
   - 系统地搜索仓库中的潜在 bug
   - 检查常见问题模式：空值检查、异常处理、导入错误等
   - 修复每个找到的 bug
@@ -51,9 +51,9 @@
   - `human-judgement` TR-4.1: 每个修复都是真正的 bug 修复
   - `programmatic` TR-4.2: 代码可以正常运行（无语法错误）
   - `programmatic` TR-4.3: 提交使用正确的身份信息
-- **Notes**: 这是一个持续的任务，需要重复直到目标达成
+- **Notes**: 已完成 3 处空值检查修复
 
-## [ ] Task 5: 定期检查贡献榜进度
+## [/] Task 5: 定期检查贡献榜进度
 - **Priority**: P0
 - **Depends On**: [Task 4]
 - **Description**: 

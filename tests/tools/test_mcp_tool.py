@@ -1047,7 +1047,7 @@ class TestReconnection:
         original_run_stdio = MCPServerTask._run_stdio
 
         async def patched_run_stdio(self_srv, config):
-            nonlocal run_count, target_server
+            nonlocal run_count
             run_count += 1
             if target_server is not self_srv:
                 return await original_run_stdio(self_srv, config)
@@ -1086,7 +1086,7 @@ class TestReconnection:
         original_run_stdio = MCPServerTask._run_stdio
 
         async def patched_run_stdio(self_srv, config):
-            nonlocal run_count, target_server
+            nonlocal run_count
             run_count += 1
             if target_server is not self_srv:
                 return await original_run_stdio(self_srv, config)
@@ -1124,7 +1124,7 @@ class TestReconnection:
         original_run_stdio = MCPServerTask._run_stdio
 
         async def patched_run_stdio(self_srv, config):
-            nonlocal run_count, target_server
+            nonlocal run_count
             run_count += 1
             if target_server is not self_srv:
                 return await original_run_stdio(self_srv, config)

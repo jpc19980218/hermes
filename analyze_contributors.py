@@ -1,38 +1,65 @@
+#!/usr/bin/env python3
+"""分析GitHub仓库的贡献者排名"""
+import requests
 import json
 
-# 读取贡献者数据
-with open('contributors.json', 'r', encoding='utf-8') as f:
-    contributors = json.load(f)
+def get_contributors(repo):
+    """获取仓库的贡献者列表"""
+    url = f"https://api.github.com/repos/{repo}/contributors?per_page=100"
+    headers = {
+        "Accept": "application/vnd.github.v3+json"
+    }
+    response = requests.get(url, headers=headers)
+    if response.status_code == 200:
+        return response.json()
+    else:
+        print(f"Error: {response.status_code}")
+        print(response.text)
+        return []
 
-# 打印前10名贡献者
-print("=" * 60)
-print("NousResearch/hermes-agent 仓库前10名贡献者")
-print("=" * 60)
-for i, contributor in enumerate(contributors[:10], 1):
-    print(f"{i:2d}. {contributor['login']:20s} - {contributor['contributions']:3d} 次贡献")
+def main():
+    repo = "NousResearch/hermes-agent"
+    print(f"分析仓库: {repo}")
+    print("=" * 60)
+    
+    contributors = get_contributors(repo)
+    
+    if contributors:
+        print("贡献榜前20名:")
+        print("=" * 60)
+        print(f"{'排名':<5} {'贡献者':<20} {'贡献次数'}")
+        print("=" * 60)
+        
+        for i, contributor in enumerate(contributors[:20], 1):
+            login = contributor.get('login')
+            contributions = contributor.get('contributions')
+            print(f"{i:<5} {login:<20} {contributions}")
+        
+        print("=" * 60)
+        print(f"总计 {len(contributors)} 位贡献者")
+        
+        # 查找 Eruditi 的排名
+        eruditi_rank = None
+        for i, contributor in enumerate(contributors, 1):
+            if contributor.get('login') == 'Eruditi':
+                eruditi_rank = i
+                eruditi_contributions = contributor.get('contributions')
+                break
+        
+        if eruditi_rank:
+            print(f"\nEruditi 当前排名: {eruditi_rank}，贡献次数: {eruditi_contributions}")
+            if eruditi_rank <= 5:
+                print("✅ 已经进入前五名！")
+            else:
+                top5_contributions = contributors[4].get('contributions') if len(contributors) >=5 else 0
+                print(f"进入前五名还需要: {max(0, top5_contributions - eruditi_contributions)} 次贡献")
+        else:
+            print("\nEruditi 尚未出现在贡献榜中")
+            if len(contributors) >=5:
+                top5_contributions = contributors[4].get('contributions')
+                print(f"进入前五名需要至少: {top5_contributions} 次贡献")
+    else:
+        print("无法获取贡献者信息")
 
-# 查找用户Eruditi
-print("\n" + "=" * 60)
-print("查找用户 Eruditi")
-print("=" * 60)
-found = False
-for i, contributor in enumerate(contributors, 1):
-    if contributor['login'] == 'Eruditi':
-        print(f"✓ 找到用户 Eruditi！")
-        print(f"  排名: 第 {i} 名")
-        print(f"  贡献数: {contributor['contributions']} 次")
-        print(f"  GitHub 主页: {contributor['html_url']}")
-        found = True
-        break
-
-if not found:
-    print(f"✗ 用户 Eruditi 不在贡献者列表中")
-    print(f"  共查询到 {len(contributors)} 名贡献者")
-
-# 打印完整统计
-print("\n" + "=" * 60)
-print("统计摘要")
-print("=" * 60)
-print(f"总贡献者数: {len(contributors)}")
-print(f"前10名贡献者总贡献: {sum(c['contributions'] for c in contributors[:10])}")
-print(f"所有贡献者总贡献: {sum(c['contributions'] for c in contributors)}")
+if __name__ == "__main__":
+    main()
